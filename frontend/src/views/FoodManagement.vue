@@ -27,7 +27,13 @@
 
     <el-table :data="foods" border style="width: 100%">
       <el-table-column prop="name" label="食物名稱" min-width="200" />
-      <el-table-column prop="category_name" label="類別" width="120" />
+      <el-table-column prop="categories" label="類別" width="180">
+        <template #default="scope">
+          <el-tag v-for="category in scope.row.categories" :key="category.id" size="small" style="margin-right: 5px;">
+            {{ category.name }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column prop="description" label="描述" min-width="200" />
       <el-table-column prop="active" label="狀態" width="80">
         <template #default="scope">
@@ -51,7 +57,7 @@
           <el-input v-model="formData.name" placeholder="請輸入食物名稱" />
         </el-form-item>
         <el-form-item label="類別" required>
-          <el-select v-model="formData.category_id" placeholder="選擇類別">
+          <el-select v-model="formData.category_ids" placeholder="選擇類別" multiple>
             <el-option
               v-for="category in activeCategories"
               :key="category.id"
@@ -105,7 +111,7 @@ export default {
     const formData = ref({
       id: null,
       name: '',
-      category_id: '',
+      category_ids: [],
       description: '',
       active: true
     })
@@ -157,7 +163,7 @@ export default {
       formData.value = {
         id: null,
         name: '',
-        category_id: '',
+        category_ids: [],
         description: '',
         active: true
       }
@@ -171,7 +177,7 @@ export default {
       formData.value = {
         id: food.id,
         name: food.name,
-        category_id: food.category_id,
+        category_ids: food.category_ids || [food.category_id],
         description: food.description || '',
         active: food.active
       }
@@ -179,8 +185,8 @@ export default {
     }
 
     const saveFood = async () => {
-      if (!formData.value.name || !formData.value.category_id) {
-        ElMessage.error('請填寫食物名稱和類別')
+      if (!formData.value.name || !formData.value.category_ids || formData.value.category_ids.length === 0) {
+        ElMessage.error('請填寫食物名稱和至少一個類別')
         return
       }
 

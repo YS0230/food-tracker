@@ -3,6 +3,12 @@ from datetime import datetime
 
 db = SQLAlchemy()
 
+# Association table for many-to-many relationship between Food and FoodCategory
+food_categories = db.Table('food_food_categories',
+    db.Column('food_id', db.Integer, db.ForeignKey('foods.id'), primary_key=True),
+    db.Column('category_id', db.Integer, db.ForeignKey('food_categories.id'), primary_key=True)
+)
+
 class FoodCategory(db.Model):
     __tablename__ = 'food_categories'
     
@@ -12,7 +18,8 @@ class FoodCategory(db.Model):
     created_at = db.Column(db.DateTime, nullable=False)
     updated_at = db.Column(db.DateTime, nullable=False)
     
-    foods = db.relationship('Food', backref='category', lazy=True)
+    foods = db.relationship('Food', secondary=food_categories, back_populates='categories', lazy=True)
+    single_category_foods = db.relationship('Food', backref='category', lazy=True)
     
     def to_dict(self):
         return {
@@ -28,20 +35,23 @@ class Food(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
-    category_id = db.Column(db.Integer, db.ForeignKey('food_categories.id'), nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey('food_categories.id'), nullable=True)  # Keep for backward compatibility
     description = db.Column(db.Text)
     active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, nullable=False)
     updated_at = db.Column(db.DateTime, nullable=False)
     
+    categories = db.relationship('FoodCategory', secondary=food_categories, back_populates='foods', lazy=True)
     meal_items = db.relationship('MealItem', backref='food', lazy=True)
     
     def to_dict(self):
         return {
             'id': self.id,
             'name': self.name,
-            'category_id': self.category_id,
+            'category_id': self.category_id,  # Keep for backward compatibility
+            'category_ids': [cat.id for cat in self.categories],
             'category_name': self.category.name if self.category else None,
+            'categories': [{'id': cat.id, 'name': cat.name} for cat in self.categories],
             'description': self.description,
             'active': self.active,
             'created_at': self.created_at.isoformat() if self.created_at else None,

@@ -78,7 +78,7 @@
               <el-option
                 v-for="food in foods"
                 :key="food.id"
-                :label="`${food.name} (${food.category_name})`"
+                :label="`${food.name} (${food.categories?.map(c => c.name).join(', ') || food.category_name || ''})`"
                 :value="food.id"
               />
             </el-select>
@@ -116,7 +116,7 @@
           />
         </el-form-item>
         <el-form-item label="類別" required>
-          <el-select v-model="quickFoodData.category_id" placeholder="選擇類別" style="width: 100%">
+          <el-select v-model="quickFoodData.category_ids" placeholder="選擇類別" multiple style="width: 100%">
             <el-option
               v-for="category in categories"
               :key="category.id"
@@ -195,7 +195,7 @@ export default {
 
     const quickFoodData = ref({
       name: '',
-      category_id: null,
+      category_ids: [],
       description: ''
     })
 
@@ -326,15 +326,15 @@ export default {
 
       quickFoodData.value = {
         name: '',
-        category_id: null,
+        category_ids: [],
         description: ''
       }
       showQuickFoodDialog.value = true
     }
 
     const saveQuickFood = async () => {
-      if (!quickFoodData.value.name || !quickFoodData.value.category_id) {
-        ElMessage.error('請填寫食物名稱和類別')
+      if (!quickFoodData.value.name || !quickFoodData.value.category_ids || quickFoodData.value.category_ids.length === 0) {
+        ElMessage.error('請填寫食物名稱和至少一個類別')
         return
       }
 
@@ -342,7 +342,7 @@ export default {
       try {
         const response = await foodAPI.create({
           name: quickFoodData.value.name,
-          category_id: quickFoodData.value.category_id,
+          category_ids: quickFoodData.value.category_ids,
           description: quickFoodData.value.description,
           active: true
         })

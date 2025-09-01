@@ -201,20 +201,29 @@ def create_food():
     try:
         data = request.json
         name = data.get('name')
-        category_id = data.get('category_id')
+        category_ids = data.get('category_ids', [])
+        category_id = data.get('category_id')  # Backward compatibility
         
-        if not name or not category_id:
+        # Support both new multi-select and old single-select formats
+        if not category_ids and category_id:
+            category_ids = [category_id]
+        
+        if not name or not category_ids:
             return jsonify({'error': '食物名稱和類別不能為空'}), 400
         
         now = datetime.now()
         food = Food(
             name=name,
-            category_id=category_id,
+            category_id=category_ids[0] if category_ids else None,  # Keep first category for backward compatibility
             description=data.get('description', ''),
             active=data.get('active', True),
             created_at=now,
             updated_at=now
         )
+        
+        # Add categories to the many-to-many relationship
+        categories = FoodCategory.query.filter(FoodCategory.id.in_(category_ids)).all()
+        food.categories = categories
         
         db.session.add(food)
         db.session.commit()
@@ -233,10 +242,23 @@ def update_food(food_id):
         data = request.json
         
         food.name = data.get('name', food.name)
-        food.category_id = data.get('category_id', food.category_id)
         food.description = data.get('description', food.description)
         food.active = data.get('active', food.active)
         food.updated_at = datetime.now()
+        
+        # Handle category updates
+        category_ids = data.get('category_ids', [])
+        category_id = data.get('category_id')  # Backward compatibility
+        
+        # Support both new multi-select and old single-select formats
+        if not category_ids and category_id:
+            category_ids = [category_id]
+        
+        if category_ids:
+            # Update both single category (backward compatibility) and multiple categories
+            food.category_id = category_ids[0]
+            categories = FoodCategory.query.filter(FoodCategory.id.in_(category_ids)).all()
+            food.categories = categories
         
         db.session.commit()
         
