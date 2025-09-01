@@ -66,20 +66,26 @@
           </el-select>
         </el-form-item>
         <el-form-item label="食物">
-          <el-select
-            v-model="formData.food_ids"
-            multiple
-            filterable
-            placeholder="輸入關鍵字搜尋食物"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="food in foods"
-              :key="food.id"
-              :label="`${food.name} (${food.category_name})`"
-              :value="food.id"
-            />
-          </el-select>
+          <div style="display: flex; gap: 10px;">
+            <el-select
+              v-model="formData.food_ids"
+              multiple
+              filterable
+              placeholder="輸入關鍵字搜尋食物"
+              style="flex: 1"
+            >
+              <el-option
+                v-for="food in foods"
+                :key="food.id"
+                :label="`${food.name} (${food.category_name})`"
+                :value="food.id"
+              />
+            </el-select>
+            <el-button @click="openQuickFoodDialog" type="success" plain>
+              <el-icon><Plus /></el-icon>
+              快速新增
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item label="備註">
           <el-input
@@ -97,6 +103,44 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- 快速新增食物對話框 -->
+    <el-dialog v-model="showQuickFoodDialog" title="快速新增食物" width="400px">
+      <el-form :model="quickFoodData" label-width="80px">
+        <el-form-item label="食物名稱" required>
+          <el-input
+            v-model="quickFoodData.name"
+            placeholder="輸入食物名稱"
+            maxlength="100"
+          />
+        </el-form-item>
+        <el-form-item label="類別" required>
+          <el-select v-model="quickFoodData.category_id" placeholder="選擇類別" style="width: 100%">
+            <el-option
+              v-for="category in categories"
+              :key="category.id"
+              :label="category.name"
+              :value="category.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="描述">
+          <el-input
+            v-model="quickFoodData.description"
+            type="textarea"
+            :rows="2"
+            placeholder="食物描述（選填）"
+            maxlength="500"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showQuickFoodDialog = false">取消</el-button>
+        <el-button type="primary" @click="saveQuickFood" :loading="savingQuickFood">
+          確定
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -104,7 +148,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { mealRecordAPI, foodAPI } from '../api'
+import { mealRecordAPI, foodAPI, foodCategoryAPI } from '../api'
 
 export default {
   name: 'MealRecords',
@@ -132,9 +176,12 @@ export default {
 
     const mealRecords = ref([])
     const foods = ref([])
+    const categories = ref([])
     const showDialog = ref(false)
+    const showQuickFoodDialog = ref(false)
     const isEdit = ref(false)
     const saving = ref(false)
+    const savingQuickFood = ref(false)
     const dateRange = ref(getThisWeek())
 
     const formData = ref({
@@ -143,6 +190,12 @@ export default {
       meal_type: '',
       food_ids: [],
       notes: ''
+    })
+
+    const quickFoodData = ref({
+      name: '',
+      category_id: null,
+      description: ''
     })
 
     const dialogTitle = computed(() => {
@@ -176,6 +229,18 @@ export default {
         ElMessage.error('載入食物清單失敗')
         // 發生錯誤時確保 foods 是空陣列
         foods.value = []
+      }
+    }
+
+    const loadCategories = async () => {
+      try {
+        const response = await foodCategoryAPI.getAll()
+        // 確保 response.data 是陣列
+        categories.value = Array.isArray(response.data) ? response.data : []
+      } catch (error) {
+        ElMessage.error('載入類別清單失敗')
+        // 發生錯誤時確保 categories 是空陣列
+        categories.value = []
       }
     }
 
@@ -255,25 +320,77 @@ export default {
       }
     }
 
+    const openQuickFoodDialog = () => {
+      if (!window.checkAuth || !window.checkAuth()) return
+
+      quickFoodData.value = {
+        name: '',
+        category_id: null,
+        description: ''
+      }
+      showQuickFoodDialog.value = true
+    }
+
+    const saveQuickFood = async () => {
+      if (!quickFoodData.value.name || !quickFoodData.value.category_id) {
+        ElMessage.error('請填寫食物名稱和類別')
+        return
+      }
+
+      savingQuickFood.value = true
+      try {
+        const response = await foodAPI.create({
+          name: quickFoodData.value.name,
+          category_id: quickFoodData.value.category_id,
+          description: quickFoodData.value.description,
+          active: true
+        })
+
+        ElMessage.success('食物新增成功')
+        showQuickFoodDialog.value = false
+        
+        // 重新載入食物清單
+        await loadFoods()
+        
+        // 自動選中新增的食物
+        if (response.data && response.data.id) {
+          if (!formData.value.food_ids.includes(response.data.id)) {
+            formData.value.food_ids.push(response.data.id)
+          }
+        }
+      } catch (error) {
+        ElMessage.error(error.response?.data?.error || '新增食物失敗')
+      } finally {
+        savingQuickFood.value = false
+      }
+    }
+
     onMounted(() => {
       loadMealRecords()
       loadFoods()
+      loadCategories()
     })
 
     return {
       mealRecords,
       foods,
+      categories,
       showDialog,
+      showQuickFoodDialog,
       isEdit,
       saving,
+      savingQuickFood,
       dateRange,
       formData,
+      quickFoodData,
       dialogTitle,
       loadMealRecords,
       openAddDialog,
       openEditDialog,
       saveMealRecord,
-      deleteMealRecord
+      deleteMealRecord,
+      openQuickFoodDialog,
+      saveQuickFood
     }
   }
 }
