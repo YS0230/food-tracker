@@ -198,6 +198,7 @@ export default {
 <style scoped>
 .statistics {
   padding: 20px;
+  font-size: 16px;
 }
 
 .toolbar {
@@ -216,7 +217,7 @@ export default {
 }
 
 .stat-number {
-  font-size: 36px;
+  font-size: 42px;
   font-weight: bold;
   color: #409eff;
 }
@@ -224,6 +225,7 @@ export default {
 .stat-label {
   color: #666;
   margin-top: 8px;
+  font-size: 19px;
 }
 
 .charts-container {
@@ -232,6 +234,17 @@ export default {
 
 .chart-card {
   height: 600px;
+}
+
+/* 增大字體和提高對比度 */
+:deep(.el-date-editor .el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-card__header) {
+  font-size: 20px !important;
+  color: #000 !important;
 }
 
 </style>

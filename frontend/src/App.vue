@@ -180,7 +180,7 @@ export default {
 
 .header h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .sidebar {
@@ -204,5 +204,37 @@ export default {
   align-items: center;
   min-height: 400px;
   padding: 40px;
+}
+
+/* 增大字體和提高對比度 */
+:deep(.el-menu-item) {
+  font-size: 18px !important;
+  color: #000 !important;
+}
+
+:deep(.el-button) {
+  font-size: 18px !important;
+}
+
+:deep(.el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-form-item__label) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-dialog__title) {
+  font-size: 22px !important;
+}
+
+:deep(.el-alert__title) {
+  font-size: 20px !important;
+}
+
+:deep(.el-alert__description) {
+  font-size: 17px !important;
 }
 </style>

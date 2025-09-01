@@ -8,7 +8,7 @@
     </div>
 
     <el-table :data="categories" border style="width: 100%">
-      <el-table-column prop="name" label="類別名稱" min-width="200" />
+      <el-table-column prop="name" label="類別名稱" min-width="100" />
       <el-table-column prop="active" label="狀態" width="100">
         <template #default="scope">
           <el-tag :type="scope.row.active ? 'success' : 'danger'">
@@ -16,12 +16,12 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="created_at" label="建立時間" width="180">
+      <el-table-column prop="created_at" label="建立時間" width="200">
         <template #default="scope">
           {{ new Date(scope.row.created_at).toLocaleString() }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="150">
+      <el-table-column label="操作" width="180">
         <template #default="scope">
           <el-button size="small" @click="openEditDialog(scope.row)">編輯</el-button>
           <el-button size="small" type="danger" @click="deleteCategory(scope.row)">刪除</el-button>
@@ -184,9 +184,48 @@ export default {
 <style scoped>
 .category-management {
   padding: 20px;
+  font-size: 16px;
 }
 
 .toolbar {
   margin-bottom: 20px;
+}
+
+/* 增大字體和提高對比度 */
+:deep(.el-table th) {
+  font-size: 20px !important;
+  color: #000 !important;
+}
+
+:deep(.el-table td) {
+  font-size: 19px !important;
+  color: #333 !important;
+}
+
+:deep(.el-button) {
+  font-size: 18px !important;
+}
+
+:deep(.el-tag) {
+  font-size: 17px !important;
+}
+
+:deep(.el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-select .el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-form-item__label) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-dialog__title) {
+  font-size: 22px !important;
 }
 </style>

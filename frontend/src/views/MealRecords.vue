@@ -400,6 +400,7 @@ export default {
 <style scoped>
 .meal-records {
   padding: 20px;
+  font-size: 16px;
 }
 
 .toolbar {
@@ -417,5 +418,49 @@ export default {
 .food-tag {
   margin-right: 5px;
   margin-bottom: 3px;
+  font-size: 17px !important;
+}
+
+/* 增大字體和提高對比度 */
+:deep(.el-table th) {
+  font-size: 20px !important;
+  color: #000 !important;
+}
+
+:deep(.el-table td) {
+  font-size: 19px !important;
+  color: #333 !important;
+}
+
+:deep(.el-button) {
+  font-size: 18px !important;
+}
+
+:deep(.el-tag) {
+  font-size: 17px !important;
+}
+
+:deep(.el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-select .el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-date-editor .el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-form-item__label) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-dialog__title) {
+  font-size: 22px !important;
 }
 </style>

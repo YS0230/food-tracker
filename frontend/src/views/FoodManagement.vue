@@ -27,14 +27,14 @@
 
     <el-table :data="foods" border style="width: 100%">
       <el-table-column prop="name" label="食物名稱" min-width="200" />
-      <el-table-column prop="categories" label="類別" width="180">
+      <el-table-column prop="categories" label="類別" width="500">
         <template #default="scope">
           <el-tag v-for="category in scope.row.categories" :key="category.id" size="small" style="margin-right: 5px;">
             {{ category.name }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="description" label="描述" min-width="200" />
+      <el-table-column prop="description" label="描述" min-width="100" />
       <el-table-column prop="active" label="狀態" width="80">
         <template #default="scope">
           <el-tag :type="scope.row.active ? 'success' : 'danger'">
@@ -42,7 +42,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="150">
+      <el-table-column label="操作" width="180">
         <template #default="scope">
           <el-button size="small" @click="openEditDialog(scope.row)">編輯</el-button>
           <el-button size="small" type="danger" @click="deleteFood(scope.row)">刪除</el-button>
@@ -261,6 +261,7 @@ export default {
 <style scoped>
 .food-management {
   padding: 20px;
+  font-size: 16px;
 }
 
 .toolbar {
@@ -273,5 +274,43 @@ export default {
 .filters {
   display: flex;
   gap: 10px;
+}
+
+/* 增大字體和提高對比度 */
+:deep(.el-table th) {
+  font-size: 20px !important;
+  color: #000 !important;
+}
+
+:deep(.el-table td) {
+  font-size: 19px !important;
+  color: #333 !important;
+}
+
+:deep(.el-button) {
+  font-size: 18px !important;
+}
+
+:deep(.el-tag) {
+  font-size: 17px !important;
+}
+
+:deep(.el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-select .el-input__inner) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-form-item__label) {
+  font-size: 19px !important;
+  color: #000 !important;
+}
+
+:deep(.el-dialog__title) {
+  font-size: 22px !important;
 }
 </style>
