@@ -73,6 +73,7 @@
               filterable
               placeholder="輸入關鍵字搜尋食物"
               style="flex: 1"
+              :teleported="false"
             >
               <el-option
                 v-for="food in foods"
