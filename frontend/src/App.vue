@@ -42,7 +42,21 @@
         </el-aside>
         
         <el-main class="main-content">
-          <router-view />
+          <div v-if="!isLoggedIn" class="login-required">
+            <el-alert
+              title="需要登入"
+              description="請先登入以使用系統功能"
+              type="warning"
+              :closable="false"
+              show-icon
+            />
+            <div style="margin-top: 20px; text-align: center;">
+              <el-button type="primary" @click="showLoginDialog = true">
+                立即登入
+              </el-button>
+            </div>
+          </div>
+          <router-view v-else />
         </el-main>
       </el-container>
     </el-container>
@@ -181,5 +195,14 @@ export default {
 
 .el-menu-vertical {
   border-right: none;
+}
+
+.login-required {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  padding: 40px;
 }
 </style>

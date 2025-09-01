@@ -101,6 +101,7 @@ def login():
 
 # 食物類別 API
 @app.route('/api/food-categories', methods=['GET'])
+@token_required
 def get_food_categories():
     try:
         categories = FoodCategory.query.all()
@@ -176,6 +177,7 @@ def delete_food_category(category_id):
 
 # 食物 API
 @app.route('/api/foods', methods=['GET'])
+@token_required
 def get_foods():
     try:
         category_id = request.args.get('category_id')
@@ -290,6 +292,7 @@ def delete_food(food_id):
 
 # 飲食紀錄 API
 @app.route('/api/meal-records', methods=['GET'])
+@token_required
 def get_meal_records():
     try:
         start_date = request.args.get('start_date')
@@ -411,6 +414,7 @@ def delete_meal_record(record_id):
 
 # 統計 API
 @app.route('/api/statistics', methods=['GET'])
+@token_required
 def get_statistics():
     try:
         start_date = request.args.get('start_date')
