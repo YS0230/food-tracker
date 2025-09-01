@@ -26,14 +26,13 @@
       <el-table-column prop="meal_type" label="餐次" width="80" />
       <el-table-column label="食物清單" min-width="300">
         <template #default="scope">
-          <el-tag
-            v-for="item in scope.row.meal_items"
+          <span
+            v-for="(item, index) in scope.row.meal_items"
             :key="item.id"
-            class="food-tag"
-            type="success"
+            class="food-item"
           >
-            {{ item.food_name }}
-          </el-tag>
+            {{ item.food_name }}{{ index < scope.row.meal_items.length - 1 ? '、' : '' }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column prop="notes" label="備註" min-width="200" />
@@ -415,10 +414,9 @@ export default {
   gap: 10px;
 }
 
-.food-tag {
-  margin-right: 5px;
-  margin-bottom: 3px;
-  font-size: 17px !important;
+.food-item {
+  font-size: 19px;
+  color: #333;
 }
 
 /* 增大字體和提高對比度 */
