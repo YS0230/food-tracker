@@ -36,7 +36,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="notes" label="備註" min-width="200" />
-      <el-table-column label="操作" width="150">
+      <el-table-column label="操作" width="180">
         <template #default="scope">
           <el-button size="small" @click="openEditDialog(scope.row)">編輯</el-button>
           <el-button size="small" type="danger" @click="deleteMealRecord(scope.row)">刪除</el-button>
